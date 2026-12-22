@@ -90,6 +90,6 @@ let one = null;
 /* one shared model for the whole site; resolves to null where WebGL is not available */
 window.AmuRelief = () => one || (one = new Promise(ok => {
   const go = () => { try { const c = document.createElement('canvas'); c.className = 'gl'; const r = new Relief(c); r.start(window.AMU_TERRAIN).then(ok, () => ok(null)); } catch (e) { ok(null); } };
-  if (window.AMU_TERRAIN) return go(); const s = document.createElement('script'); s.src = 'js/terrain.js'; s.onload = go; s.onerror = () => ok(null); document.head.append(s);
+  if (window.AMU_TERRAIN) return go(); const s = document.createElement('script'); s.src = (window.AMU_BASE || '') + 'js/terrain.js'; s.onload = go; s.onerror = () => ok(null); document.head.append(s);
 }));
 })();
