@@ -1,4 +1,4 @@
-/* Interface words, schedule, people, files, figures. Edit this file to change the mock's text.
+/* Interface words, people, files, figures. Edit this file to change the mock's text.
    Dari and Pashto interface wording is a first draft and needs a native read before anything goes public. */
 window.AMU = {
   ui: {
@@ -60,8 +60,6 @@ window.AMU = {
   leadDeck:{ en:'Residents told to pay high rents to stay in homes they own, or leave. A Taliban special court declared the whole township state land in April.', fa:'از باشنده‌گان خواسته شده برای ماندن در خانه‌های خودشان کرایه بدهند یا خانه را ترک کنند.', ps:'اوسېدونکو ته ویل شوي چې یا په خپلو کورونو کې کرایه ورکړي یا یې پرېږدي.' },
   grid:{ en:['en00','en03','en06','en10','en26','en12','en25','en13','en27','en15','en29','en01'], fa:['fa31','fa33','fa41','fa36','fa44','fa46','fa39','fa35','fa49','fa48','fa30','fa32'], ps:['ps51','ps65','ps61','ps62','ps64','ps57','ps53','ps69','ps63','ps59','ps58','ps55'] },
 
-  /* 6pm News, 8pm News and Jan-e Gap are real. The other titles are placeholders. */
-  schedule:[ [6,'Morning news','خبر بامداد','د سهار خبرونه'],[9,'Culture hour','ساعت فرهنگ','د فرهنګ ساعت'],[12,'Midday news','خبر نیم‌روز','د غرمې خبرونه'],[14,'Documentary','مستند','مستند'],[16,'Talk show','میزگرد','خبرې اترې'],[18,'6pm News','خبر ۶','د ۶ بجو خبرونه'],[19,'Sport','ورزش','ورزش'],[20,'8pm News','خبر ۸','د ۸ بجو خبرونه'],[21,'Jan-e Gap','جان گپ','جان ګپ'],[22,'Music and drama','موسیقی و سریال','موسیقي او ډرامه'],[24,'Night repeat','بازپخش شب','د شپې بیا خپرونه'] ],
   shots:['en05','en00','en11','en02','en23','en27'],
   langs:[['fa','فارسی'],['ps','پښتو'],['en','English'],['ur','اردو'],['ar','العربية'],['tr','Türkçe'],['ru','Русский'],['zh','中文'],['fr','Français'],['nl','Nederlands'],['es','Español']],
   captions:{
