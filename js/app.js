@@ -16,7 +16,7 @@ const n = v => C.num(v, st.lang), L = o => o[st.lang] ?? o.en;
 const LI = () => ({ en:0, fa:1, ps:2 }[st.lang]);
 const pname = p => st.lang === 'fa' ? p.fa : st.lang === 'ps' ? C.psNames[p.id] : p.en;
 const mins = s => Math.max(1, Math.round(s.b.join(' ').split(/\s+/).length / 210));
-const img = (src, alt = '', extra = '') => st.light ? '' : `<img src="${esc(src)}" alt="${esc(alt)}" ${extra}>`;
+const img = (src, alt = '', extra = '') => st.light ? '' : `<img src="${esc(src || 'assets/relief-night.webp')}" alt="${esc(alt)}" ${extra}>`;
 const pic = id => `assets/img/${id}.webp`;
 const every = (f, ms) => { ui.timers.push(setInterval(f, ms)); };
 let toastT; const toast = m => { const e = $('#toast'); e.textContent = m; e.className = 'toast'; clearTimeout(toastT); toastT = setTimeout(() => { e.textContent = ''; e.className = ''; }, 4200); };
