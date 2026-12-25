@@ -263,4 +263,10 @@ A.ui.ps.mirList[0] = 'نوې پته د سپوږمکۍ په خپرونه کې د 
 if (A.ui.ps.fcV) A.ui.ps.fcV.Unproven = 'ثابته نه ده';
 A.ui.ps.tours.signal = 'هغه اوونۍ چې انټرنېټ پرې شو';
 A.checks[0].s.push(['CPJ', 'https://cpj.org/2025/09/taliban-blocks-fiber-optic-internet-in-afghan-provinces-for-immorality/']);
+
+/* the top story's video: Amu's own report on the same township */
+A.leadV = 'Z7I6ChzHUCs';
+add('en', { lvPlay:'Play the video', lvSound:'Turn the sound on', lvCap:'Video: Amu’s report of 27 April 2026, in Dari, when the township was declared state land. It plays from YouTube.', guideB:'Full guide', tkStop:'Stop the moving list', tkGo:'Start the moving list' });
+add('fa', { lvPlay:'پخش ویدیو', lvSound:'صدا را روشن کنید', lvCap:'ویدیو: گزارش آمو در ۷ ثور ۱۴۰۵، هنگامی که این شهرک زمین دولتی اعلام شد. از یوتیوب پخش می‌شود.', guideB:'جدول کامل', tkStop:'توقف فهرست متحرک', tkGo:'آغاز فهرست متحرک' });
+add('ps', { lvPlay:'ویډیو وچلوئ', lvSound:'غږ ولګوئ', lvCap:'ویډیو: د آمو د ۱۴۰۵ د غويي د ۷ راپور، په دري، کله چې دا ښارګوټی دولتي ځمکه اعلان شو. له یوټیوبه چلېږي.', guideB:'بشپړ مهالویش', tkStop:'خوځنده لړلیک ودروئ', tkGo:'خوځنده لړلیک پیل کړئ' });
 })();
