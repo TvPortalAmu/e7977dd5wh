@@ -116,7 +116,7 @@ function feed() {
   const all = news(), base = C.grid[st.lang].map(byId).filter(Boolean), themes = tuneThemes(), ex = all.filter(s => s.k === 'ex');
   if (!['all', 'ex'].includes(st.theme) && !themes.includes(st.theme)) st.theme = 'all'; const full = st.theme === 'all' ? [...base, ...all.filter(s => !base.includes(s))] : st.theme === 'ex' ? ex : all.filter(s => s.th === st.theme), k = ui.more ? 60 : 12;
   const list = full.slice(0, k), a = list.findIndex(s => s.img); if (a > 0) list.unshift(list.splice(a, 1)[0]); const c = (t, x) => `<button data-theme="${t}" aria-pressed="${st.theme === t}">${esc(x)}</button>`;
-  $('#feed').innerHTML = `<div class="chips">${c('all', T.all)}${c('ex', T.only)}${themes.map(t => c(t, T.th[t])).join('')}</div><div class="grid${ui.more ? " all" : ""}">${list.map((s, i) => card(s, i === 0 && list.length > 4)).join('')}</div>${full.length > 12 ? `<p style="margin-top:14px"><button class="btn" data-act="more">${esc(ui.more ? T.fewer : T.moreSt)}</button></p>` : ''}`;
+  $('#feed').innerHTML = `<div class="chips">${c('all', T.all)}${c('ex', T.only)}${themes.map(t => c(t, T.th[t])).join('')}</div><div class="grid${ui.more || full.length <= 12 ? " all" : ""}">${list.map((s, i) => card(s, i === 0 && list.length > 4)).join('')}</div>${full.length > 12 ? `<p style="margin-top:14px"><button class="btn" data-act="more">${esc(ui.more ? T.fewer : T.moreSt)}</button></p>` : ''}`;
   if (play && byId(play.id)) { const l = $$(`[data-listen="${play.id}"]`).filter(b => !b.closest('dialog:not([open])')); if (l.length) l.forEach(b => { b.classList.add('on'); b.textContent = T.stop; }); else stopListen(); }
 }
 
@@ -147,18 +147,21 @@ function ticker() {
 }
 /* the top story's video. It starts silently by itself on a wide screen; on a phone, in the light edition or with data saving on, only when asked */
 const LV = { say:(f, ...a) => { const w = $('#lv iframe')?.contentWindow; if (w) w.postMessage(JSON.stringify({ event:'command', func:f, args:a }), '*'); } };
-const hushLead = () => { LV.held = 1; LV.say('pauseVideo'); };
+const hushLead = () => { LV.held = 1; LV.kill = LV.state === 2 ? 0 : 1; const b = $('#lv'); if (b && !b.classList.contains('on')) $('iframe', b)?.remove(); else LV.say('pauseVideo'); };
 function leadPlay(loud) {
-  const b = $('#lv'); if (!b) return; let f = $('iframe', b); LV.held = 0; b.classList.toggle('quiet', !loud); if (loud) { stopListen(); if (P.v) P.v.pause(); }
+  const b = $('#lv'); if (!b) return; let f = $('iframe', b); LV.held = LV.kill = 0; b.classList.toggle('quiet', !loud); if (loud) { stopListen(); if (P.on && P.v && !P.v.readyState) stopLive(); else if (P.v) P.v.pause(); } if (!f || (loud && !b.classList.contains('on'))) { LV.state = null; LV.muted = !loud; }
+  if (f && loud && !b.classList.contains('on')) { f.remove(); f = null; }
   if (f) { if (loud) { LV.say('unMute'); LV.say('setVolume', 100); LV.say('seekTo', 0, true); } return LV.say('playVideo'); }
   f = document.createElement('iframe'); const id = C.leadV; f.title = T.lvCap; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${loud ? 0 : 1}&loop=1&playlist=${id}&rel=0&playsinline=1&enablejsapi=1`; f.tabIndex = loud ? 0 : -1;
   f.onload = () => { f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:1 }), '*'); if (loud) b.classList.add('on'); }; b.append(f);
 }
-addEventListener('message', e => { const f = $('#lv iframe'); if (!f || e.source !== f.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if ((m.info?.playerState ?? (m.event === 'onStateChange' ? m.info : null)) === 1) { $('#lv').classList.add('on'); f.tabIndex = 0; } });
+addEventListener('message', e => { const f = $('#lv iframe'); if (!f || e.source !== f.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } const i = m.info, was = LV.state === 1 && LV.muted === false; if (i && typeof i === 'object') { if ('muted' in i) LV.muted = i.muted; }
+  const n = m.event === 'onStateChange' ? i : i?.playerState; if (typeof n === 'number' && n !== LV.state) { LV.state = n; if (n === 1) { $('#lv').classList.add('on'); f.tabIndex = 0; if (LV.kill) return LV.say('pauseVideo'); LV.held = 0; } if (n === 2) { LV.kill = 0; if (LV.vis) LV.held = 1; } }
+  if (!was && LV.state === 1 && LV.muted === false) { $('#lv').classList.remove('quiet'); LV.held = 0; if (P.on && P.v && !P.v.readyState) stopLive(); else if (P.v) P.v.pause(); if (play) stopListen(); } });
 function leadWatch() {
   const b = $('#lv'); if (!b || st.light || still() || innerWidth <= 720 || navigator.connection?.saveData) return;
-  const o = new IntersectionObserver(q => { if (!b.isConnected) return o.disconnect(); const on = q[q.length - 1].isIntersecting; if (on && !LV.held && !(P.v && !P.v.paused)) { if (b.classList.contains('quiet')) leadPlay(); } else if (!on) LV.say('pauseVideo'); }, { threshold:.35 }); LV.held = 0; o.observe(b);
+  const o = new IntersectionObserver(q => { if (!b.isConnected) return o.disconnect(); const on = LV.vis = q[q.length - 1].isIntersecting; if (on && !LV.held && !(P.v && !P.v.paused)) { if (b.classList.contains('quiet')) leadPlay(); } else if (!on) LV.say('pauseVideo'); }, { threshold:.35 }); LV.held = 0; o.observe(b);
 }
 const center = () => { const b = $('#railbox'), e = $$('.prog', b)[ui.gi]; if (e) b.scrollLeft = (rtl() ? -1 : 1) * Math.max(0, parseFloat(e.style.insetInlineStart) - 90); };
 /* the amber line is the moment being watched; the thin white one is now */
@@ -670,7 +673,7 @@ const acts = {
   mic, record, recgo:recGo, recsend:() => { recOff(); doneBox(T.done, X.formD); }, nl:letterBox, popw:() => { $('#pop').innerHTML = ''; acts.golive(); }, popl:() => { $('#pop').innerHTML = ''; },
   more:() => { ui.more = !ui.more; const y = scrollY; feed(); if (ui.more) scrollTo({ top:y, behavior:'instant' }); else goTo('stories'); $('#feed [data-act=more]')?.focus({ preventScroll:true }); }, askclear:() => { ui.thread = []; ui.topic = null; askOpen(''); },
   myhear:() => car(myList().map(o => o.s.id), T.myT), myplay:() => reel(myList().map(o => o.s.id), T.myT), queue:() => doneBox(T.nowDone, T.nowDoneS + ' ' + T.safe),
-  dubp:() => { if (play && play.dub) return stopListen(); stopListen(); if (!ui.dub) return; play = { dub:1 }; if (P.v) P.v.volume = .12; $('#dubp').textContent = T.dubStop; toast(T.dubNote); clip('d-' + ui.dub, stopListen); },
+  dubp:() => { if (play && play.dub) return stopListen(); stopListen(); if (!ui.dub) return; play = { dub:1 }; hushLead(); if (P.v) P.v.volume = .12; $('#dubp').textContent = T.dubStop; toast(T.dubNote); clip('d-' + ui.dub, stopListen); },
   bighear:b => { if (play && play.big) return stopListen(); stopListen(); hushLive(); play = { big:1 }; clip('b-' + st.lang, stopListen); }, mixplay:() => { const l = st.mix.filter(epBy); if (l.length) episode(l[0], C.entMore[st.lang].list, l.slice(1)); },
   tip:() => box(`<div><h2>${esc(T.tipB)}</h2><ul>${T.tipS.map(w => `<li>${esc(w)}</li>`).join('')}</ul><div class="row">${closer()}</div></div>`), plus:() => box(`<div><h2>${esc(T.plusB)}</h2><ul>${T.plusL.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p class="fine">${esc(T.plusP)}</p><div class="row">${closer()}</div></div>`),
   mirrors:() => box(`<div><h2>${esc(T.mirB)}</h2><ul>${T.ways.map(w => `<li>${esc(w)}</li>`).join('')}</ul><h3>${esc(T.mirNew)}</h3><ul>${T.mirList.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p class="fine">${esc(T.waWarn)}</p><div class="row">${closer()}</div></div>`)
@@ -685,7 +688,7 @@ document.addEventListener('click', e => {
   if (d.air) { ui.gi = +d.air; nowLine(); detail(); return; }
   if (d.tk) { const [q, i] = d.tk.split('|').map(Number); return guideOpen(q, i); }
   if (d.watch) { outG(); if (!$('#slot')) location.hash = '#home'; return watchAt(+d.watch); } if (d.remind) return remind(+d.remind);
-  if (d.ics) { const [q, i] = d.ics.split('.'); return ics(+i, +q); } if (d.pops) { const [q, i] = d.pops.split('.'); $('#book').close(); return pop(airs(+q)[+i].t); }
+  if (d.ics) { const [q, i] = d.ics.split('.'); return ics(+i, +q); } if (d.pops) { const [q, i] = d.pops.split('.'); $('#book').close(); outG(); return pop(airs(+q)[+i].t); }
   if (d.remon) { const [q, i] = d.remon.split('.'), e = airs(+q)[+i], on = st.rem.some(r => r.a === e.a); st.rem = on ? st.rem.filter(r => r.a !== e.a) : [...st.rem, { a:e.a, p:e.p }]; save(); $('#book').close(); return on ? undefined : toast(T.remSet); }
   if (d.qk) return d.qk === 'min' ? timeBrief(60) : d.qk === 'hear' ? car(headIds(8), T.carT) : d.qk === 'week' ? reel(missed(), T.qk.week, 9) : askOpen(T.qk.tv);
   if (d.car) return carMove(+d.car); if (d.cari) { Q.i = +d.cari; return carPlay(); } if (d.hearf) return car(d.hearf.split(' '), d.title); if (d.clip) return clipOpen(d.clip, d.l);
